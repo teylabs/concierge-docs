@@ -437,7 +437,7 @@ App-wide invitations use the workspace column. For them, `Suspended` means the s
 
 ## Events
 
-Every event is in `Tey\Concierge\Events`, is dispatched only after the transaction commits, and carries ids, never models. A listener that needs a workspace's tenant context must enter it itself. `actorId` is the user who called the action.
+Every event is in `Tey\Concierge\Events`, is dispatched only after the transaction commits, and carries ids, never models. A listener that needs a workspace's tenant context must enter it itself, with [`Concierge::inWorkspace()`](/features/tenancy#running-code-in-a-workspace). `actorId` is the user who called the action. With spatie/laravel-activitylog installed, each event is also written to the [audit trail](/features/audit-trail), and [membership mail](/features/mail) is sent from them when it is on.
 
 | Event | Dispatched when | Properties |
 | --- | --- | --- |
@@ -449,7 +449,7 @@ Every event is in `Tey\Concierge\Events`, is dispatched only after the transacti
 | `MemberRolesChanged` | `ChangeMemberRoles` replaces a member's roles | `int $workspaceId`, `int $membershipId`, `list<string> $roles` (the new roles), `?int $actorId` |
 | `MembershipSuspended` | `SuspendMembership` suspends a membership | `int $workspaceId`, `int $membershipId`, `?int $actorId` |
 | `MembershipReinstated` | `ReinstateMembership` reinstates a membership | `int $workspaceId`, `int $membershipId`, `?int $actorId` |
-| `MembershipRemoved` | `RemoveMembership` removes a membership | `int $workspaceId`, `int $membershipId`, `?int $actorId` |
+| `MembershipRemoved` | `RemoveMembership` removes a membership, or a member's account is [deleted](/features/account-security#deleting-an-account) | `int $workspaceId`, `int $membershipId`, `?int $actorId` |
 | `OwnershipTransferred` | `TransferOwnership` changes the owner | `int $workspaceId`, `int $fromMembershipId`, `int $toMembershipId`, `?int $actorId` |
 | `PasswordResetForced` | `ForcePasswordReset` locks an account down | `int $workspaceId`, `int $membershipId`, `int $userId`, `?int $actorId`, `bool $twoFactorReset`, `?int $sessionsEnded` |
 | `OwnerEstablished` | `EstablishOwner` makes a user an owner | `int $userId` |

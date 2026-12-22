@@ -37,6 +37,10 @@ The package registers its migration automatically, and that migration reads your
 
 If `migrate` runs before step 3, the Concierge migration fails with an `UnsupportedConfiguration` error naming the missing model setting.
 
+### The Tables
+
+Membership keeps its state in `workspace_memberships`, `membership_scopes`, `workspace_ownerships`, `member_invitations` and `user_statuses`. Before 0.20, four of them were `memberships`, `ownerships`, `invitations` and `account_statuses`; [Upgrading](/guide/upgrading#four-tables-are-renamed) covers the rename. Go through Concierge's models where you can, so a later rename needs no change in your code.
+
 ## Implementing the Contracts
 
 The user model implements `Tey\Concierge\Contracts\Member` and uses Spatie's `HasRoles`:
@@ -144,7 +148,11 @@ Route::middleware(['auth', 'concierge.member'])->group(function () {
 });
 ```
 
-The current workspace defaults to the current Spatie permission team.
+The current workspace defaults to the current Spatie permission team. For your own workspace routes, the `concierge.workspace` group adds the current workspace and [row-level security](/features/tenancy) around `concierge.member`; outside HTTP, run code with `Concierge::inWorkspace()`.
+
+## Deleting Accounts
+
+A workspace owner's account can't be deleted until they transfer ownership or delete the workspace. Deleting a member's account ends their memberships as if they left. See [Deleting an Account](/features/account-security#deleting-an-account).
 
 ## What Your App Provides
 
@@ -163,3 +171,5 @@ Concierge::invitationUrlUsing(fn ($invitation, string $token) => url("/invitatio
 ```
 
 Hiding a control in the UI is not authorization: enforce every action on the server.
+
+To tell people when their roles or membership change, turn on [membership mail](/features/mail).

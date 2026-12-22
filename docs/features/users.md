@@ -104,7 +104,7 @@ DeactivateUser::run($request->user(), $user, reason: 'Left the company');
 RestoreUser::run($request->user(), $user);
 ```
 
-`DeactivateUser` takes a user's access away and keeps their history. `RestoreUser` gives it back. The state lives on the user's [account row](/features/app-wide-mode#the-accounts-table), not on your users table, so your own queries are untouched: filter on its `status` when you want to hide deactivated people.
+`DeactivateUser` takes a user's access away and keeps their history. `RestoreUser` gives it back. The state lives on the user's [account row](/features/app-wide-mode#the-user-statuses-table), not on your users table, so your own queries are untouched: filter on its `status` when you want to hide deactivated people.
 
 Roles and, in workspace mode, memberships stay as they are, so restoring brings back exactly what the user had, with no new invitation. The reason is optional, trimmed and cut to 500 characters.
 

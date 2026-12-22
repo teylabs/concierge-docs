@@ -35,6 +35,8 @@ export async function publishMarkdown({ sidebar, srcDir, outDir }) {
     '- A manager needs to lock a compromised account down: a password nobody knows, its sessions ended and a reset link sent.',
     '- A developer wants one-click sign-in as a configured account in local development, off in every other environment.',
     '- A Vue and Inertia app wants ready-made pages for members, invitations and accepting an invitation.',
+    '- A multi-tenant app on PostgreSQL wants row-level security per workspace, with queued jobs and spatie/laravel-multitenancy kept inside it.',
+    '- An app wants to mail people when their membership or sign-in security changes, and keep an audit trail of both.',
     '',
     '## Docs',
     '',

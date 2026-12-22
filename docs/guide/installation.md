@@ -64,6 +64,16 @@ With membership off, `php artisan migrate` needs no workspace or permission setu
 
 The feature switches are read while the package provider registers, so set them in `config/concierge.php`, not at runtime.
 
-## Upgrading from 0.9
+## Optional Packages
 
-Nothing to do. An app that already uses concierge has its own `config/concierge.php`, so it counts as set up and behaves as before. `concierge:install` on such an app reads its mode and models from the config, reports what is in place, and changes nothing it finds set up.
+Concierge suggests three packages. Nothing changes until you install them.
+
+| Package | What Concierge does with it |
+| --- | --- |
+| [spatie/laravel-multitenancy](https://spatie.be/docs/laravel-multitenancy) | Makes a workspace the current tenant, and runs tenant-aware jobs inside its row-level security. See [Tenancy](/features/tenancy#queued-jobs-and-spatie-multitenancy). |
+| [spatie/laravel-activitylog](https://spatie.be/docs/laravel-activitylog) | Records Concierge's events and every sign-in and sign-out. See [Audit trail](/features/audit-trail). |
+| [laravel/pennant](https://laravel.com/docs/pennant) | Flushes feature flags when the current workspace changes. |
+
+## Upgrading
+
+An app that already uses concierge counts as set up and behaves as before. [Upgrading](/guide/upgrading) lists what to change for each release.

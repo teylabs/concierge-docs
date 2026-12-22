@@ -4,7 +4,7 @@ Every key in `config/concierge.php`, with its type, default and what it does, gr
 
 `php artisan concierge:install` writes the file; see [Installation](/guide/installation).
 
-Only the two `registration` keys read environment variables, `CONCIERGE_REGISTRATION` and `CONCIERGE_REGISTRATION_DOMAINS`. Set every other value in the file itself. Local login also checks `APP_ENV` directly; see [When It Is Available](/features/local-login#when-it-is-available).
+Three keys read environment variables: `owners` reads `CONCIERGE_OWNERS`, and the two `registration` keys read `CONCIERGE_REGISTRATION` and `CONCIERGE_REGISTRATION_DOMAINS`. Set every other value in the file itself. Local login also checks `APP_ENV` directly; see [When It Is Available](/features/local-login#when-it-is-available).
 
 ## Mode
 
@@ -35,9 +35,22 @@ Both switches are read while the package provider registers, so set them in `con
 | `models.ownership` | `class-string` | `Tey\Concierge\Models\Ownership` | The ownership model. Swap it for a subclass. |
 | `models.invitation` | `class-string` | `Tey\Concierge\Models\Invitation` | The workspace invitation model. Swap it for a subclass. |
 | `models.tenant_invitation` | `class-string` | `Tey\Concierge\Models\TenantInvitation` | The tenant invitation model. Swap it for a subclass. |
-| `models.account` | `class-string` | `Tey\Concierge\Models\Account` | The [account](/features/app-wide-mode#the-accounts-table) model, one row per user in `concierge_accounts`. Swap it for a subclass. |
+| `models.account` | `class-string` | `Tey\Concierge\Models\Account` | The [account](/features/app-wide-mode#the-user-statuses-table) model, one row per user in `user_statuses`. Swap it for a subclass. |
 
 The package migrations read `models.user` and, in workspace mode, `models.workspace` to find your tables. With a required one missing or invalid, Concierge throws `Tey\Concierge\Exceptions\UnsupportedConfiguration` naming the key. [Membership](/features/membership#setting-up-in-order) gives the setup order.
+
+## Owners
+
+| Key | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `owners` | `list<string>` | `[]`, from `CONCIERGE_OWNERS` | The first owners `php artisan concierge:owners` establishes, run after `migrate` on every deploy. `CONCIERGE_OWNERS` is a comma-separated list of emails, with whitespace trimmed and blanks dropped. It is read only when it is a string; any other value reads as no owners. Separate from `tenant_invitations.platform_owners`. |
+
+The published file reads it like this:
+
+```php
+// config/concierge.php
+'owners' => array_values(array_filter(array_map('trim', explode(',', is_string($owners = env('CONCIERGE_OWNERS')) ? $owners : '')), fn (string $email) => $email !== '')),
+```
 
 ## Roles
 
@@ -88,6 +101,43 @@ Read only when `features.tenant_invitations` is `true`.
 | `tenant_invitations.throttle.invite` | `int` | `20` | Requests per minute for the `concierge-tenant-invitation-invite` limiter. |
 
 [Tenant Invitations](/features/tenant-invitations#what-your-app-provides) shows how to apply the limiters to your routes.
+
+## Tenancy
+
+Read only while `tenancy.rls.enabled` is `true`. See [Tenancy and Row-Level Security](/features/tenancy).
+
+| Key | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `tenancy.rls.enabled` | `bool` | `false` | Turns PostgreSQL row-level security on. A no-op on other databases. |
+| `tenancy.rls.connection` | `string` or `null` | `null` | The runtime connection the app queries through. `null` is the default connection. |
+| `tenancy.rls.admin_connection` | `string` or `null` | `null` | The owner (migrator) connection. `concierge:rls:role`, `Rls::protect()` and `Rls::stamp()` run on it. |
+| `tenancy.rls.setting` | `string` | `'concierge.workspace_id'` | The transaction setting that carries the workspace id. A starter kit app keeps `'kit.workspace_id'`. |
+| `tenancy.rls.policy` | `string` | `'workspace_isolation'` | The policy name. A starter kit app keeps `'kit_workspace'`. |
+| `tenancy.rls.except` | `list<string>` | `[]` | Workspace tables you leave open on purpose. `concierge:rls:check` doesn't report them. |
+| `tenancy.rls.tenant_tables` | `array<string, array>` | `media` by `model_type`, `activity_log` by `subject_type` | Tables your code doesn't stamp with a workspace itself. Concierge's migration [stamps](/features/tenancy#the-tenant-tables) the ones that exist, and `concierge:rls:check` fails while one exists without a `workspace_id` column. Each entry has a `type_column`, and may list its own `shared` types. |
+
+## Audit
+
+| Key | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `audit.enabled` | `bool` | `true` | Writes Concierge's events and every sign-in and sign-out to the `concierge` log, when spatie/laravel-activitylog is installed and migrated. See [Audit Trail](/features/audit-trail). |
+
+## Notifications
+
+| Key | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `notifications.membership` | `bool` | `false` | Sends [membership mail](/features/mail#membership-mail): roles changed, removed, suspended, reinstated, ownership transferred, and an invitation accepted. |
+| `notifications.security` | `bool` | `false` | Sends [security mail](/features/mail#security-mail) on every change to how a person signs in. |
+
+Both are off so an app that upgrades sends nothing new.
+
+## Two-Factor
+
+| Key | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `two_factor.required` | `bool` | `false` | Whether the `concierge.two-factor` middleware sends a user without confirmed two-factor to your setup page. See [Required Two-Factor](/features/account-security#required-two-factor). |
+| `two_factor.setup_route` | `string` or `null` | `null` | The route name of your two-factor setup page. |
+| `two_factor.allow` | `list<string>` | sign-out, password confirmation, `two-factor.*` and `verification.*` routes | Route names that pass without two-factor. |
 
 ## Recent Authentication
 

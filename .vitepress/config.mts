@@ -143,6 +143,7 @@ export default defineConfig({
         items: [
           { text: 'Introduction', link: '/guide/introduction' },
           { text: 'Installation', link: '/guide/installation' },
+          { text: 'Upgrading', link: '/guide/upgrading' },
         ],
       },
       {
@@ -156,6 +157,10 @@ export default defineConfig({
           { text: 'Registration', link: '/features/registration' },
           { text: 'Users', link: '/features/users' },
           { text: 'Forced password reset', link: '/features/forced-password-reset' },
+          { text: 'Account security', link: '/features/account-security' },
+          { text: 'Membership and security mail', link: '/features/mail' },
+          { text: 'Tenancy and row-level security', link: '/features/tenancy' },
+          { text: 'Audit trail', link: '/features/audit-trail' },
           { text: 'Local login', link: '/features/local-login' },
           { text: 'Vue pages', link: '/features/vue-pages' },
           { text: 'Avatars', link: '/features/avatars' },
