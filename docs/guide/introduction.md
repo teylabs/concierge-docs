@@ -20,6 +20,10 @@ Each feature is set in `config/concierge.php`.
 | [Registration](/features/registration) | Who may create an account: anyone, allowed email domains, invitation only, or no one | `open` |
 | [Forced password reset](/features/forced-password-reset) | A manager locks an account down and the person receives a reset link | With membership |
 | [Local login](/features/local-login) | One-click sign-in as a configured account, in the `local` environment only | Off |
+| [Tenancy and row-level security](/features/tenancy) | Run code inside one workspace, with PostgreSQL row-level security as a second lock | Off |
+| [Audit trail](/features/audit-trail) | Concierge's events and every sign-in and sign-out in the activity log | On, with spatie/laravel-activitylog |
+| [Membership and security mail](/features/mail) | Mail when a person's place in a workspace, or how they sign in, changes | Off |
+| [Account security](/features/account-security) | Required two-factor, recent sign-in, signed-in devices and safe account deletion | Opt-in; the deletion guard is always on |
 
 [Vue pages](/features/vue-pages) for membership, users and a local-login button are included as optional Vue 3 components, with [avatars](/features/avatars) for people without a photo. The PHP code never depends on them.
 

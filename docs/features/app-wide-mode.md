@@ -52,9 +52,9 @@ Leaving the key unset changes nothing for an existing app. A config with no `mod
 
 With `permission.teams = true`, `concierge:sync-roles` and `EstablishOwner` throw `UnsupportedConfiguration`. [Tenant invitations](/features/tenant-invitations) give each invitee a workspace, so they need workspace mode: turning them on in app-wide mode fails at boot.
 
-## The Accounts Table
+## The User Statuses Table
 
-The users table is the roster. Concierge keeps its own state for each user in a `concierge_accounts` row beside it, in both modes:
+The users table is the roster. Concierge keeps its own state for each user in a `user_statuses` row beside it, in both modes:
 
 | Column | What it holds |
 | --- | --- |
@@ -64,7 +64,7 @@ The users table is the roster. Concierge keeps its own state for each user in a 
 | `joined_at` | When they became an owner or accepted an invitation |
 | `deactivated_at`, `deactivated_by_id`, `deactivation_reason` | Set while the account is deactivated |
 
-In app-wide mode the migration creates `concierge_invitations` and `concierge_accounts`, with no membership or ownership tables. An app that installed an earlier release gets `concierge_accounts` on its next `php artisan migrate`.
+In app-wide mode the migration creates `member_invitations` and `user_statuses`, with no membership or ownership tables. Before 0.20 they were `invitations` and `account_statuses`; see [Upgrading](/guide/upgrading#four-tables-are-renamed).
 
 A user without a row is an active account. Concierge creates the row when it first acts on that user, so your existing users need no backfill. `Concierge::account($user)` returns the row, or an unsaved active one. The model is `Tey\Concierge\Models\Account`; swap it for a subclass with `models.account`.
 
@@ -113,4 +113,4 @@ The `concierge.member` middleware works in both modes. In app-wide mode it allow
 
 Your app's own "delete account" form keeps working. When a user model is deleted, concierge deletes their account row first. A soft delete keeps the row, so restoring the user keeps their state.
 
-In app-wide mode, deleting the last active owner is refused with a `ValidationException` on the `password` key: "This account is the last owner; make someone else an owner before deleting it." A starter kit's delete-account form shows errors on its password field, so the person sees the message instead of an error page.
+In app-wide mode, deleting the last active owner is refused with a `ValidationException` on the `password` key: "This account is the last owner; make someone else an owner before deleting it." A starter kit's delete-account form shows errors on its password field, so the person sees the message instead of an error page. Call `Concierge::assertCanDeleteAccount($user)` at the start of your delete-account action to refuse before anything else is deleted; see [Deleting an Account](/features/account-security#deleting-an-account).
