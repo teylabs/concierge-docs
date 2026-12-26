@@ -20,7 +20,7 @@ Four of Concierge's tables take names that say what they hold, so an app's own `
 
 Every other table keeps its name, including `membership_scopes`, `owner_invitations`, `support_grants`, `support_sessions` and every third-party table.
 
-1. Run `php artisan migrate`. If you publish Concierge's migrations, publish them again to get `update_tables_to_descriptive_names`.
+1. Run `php artisan migrate`. If you publish Concierge's migrations and want your own copy of `update_tables_to_descriptive_names`, publish again before migrating.
 2. Update raw queries, `DB::table()` calls, validation rules such as `exists:invitations,id`, and RLS exception lists (`tenancy.rls.except`) that name the old tables. Code that goes through Concierge's models needs no change.
 
 The migration renames a table only when it has Concierge's columns, and keeps its rows, keys and foreign keys. An app's own table under an old name is left alone. When one of the new names is already taken, it refuses and renames nothing: rename or drop that table, then migrate again.
@@ -28,6 +28,7 @@ The migration renames a table only when it has Concierge's columns, and keeps it
 ### Smaller Changes
 
 - Security mail says what changed in one line and when in the next ("When: Mon, Dec 21, 2026 9:00 AM EST."), in the person's time zone. Tests that match the old first line should expect the [new two lines](/features/mail#security-mail).
+- **0.20.7:** a migration your app published runs in place of the package's copy. Before, both ran, so `migrate` failed on duplicate tables after `vendor:publish --tag=concierge-migrations`. Publish only before a migration has run, never after: Laravel treats a copy published later as a new migration. An app migration named like one of Concierge's now stands in for it, so rename any you have. See [Installation](/guide/installation#migrations).
 - The published `config/concierge.php` reads `CONCIERGE_OWNERS` only when it is a string; any other value reads as no owners. Apps that published the config can copy the new `owners` line from [Configuration](/reference/configuration#owners), and drop any `(string)` cast they added.
 
 ## To 0.19

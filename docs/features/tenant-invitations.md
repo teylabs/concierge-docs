@@ -6,7 +6,7 @@ They are separate from [membership](/features/membership) invitations, which bri
 
 ## Turning Them On
 
-Tenant invitations are off by default: no table, rate limiter or Gate definition exists until you opt in. Set this in `config/concierge.php` before publishing migrations:
+Tenant invitations are off by default: no table, rate limiter or Gate definition exists until you opt in. Set this in `config/concierge.php`:
 
 ```php
 // config/concierge.php
@@ -17,12 +17,13 @@ Tenant invitations are off by default: no table, rate limiter or Gate definition
 ],
 ```
 
-Then publish the migration and migrate:
+Then migrate. Concierge runs the migration from the package:
 
 ```bash
-php artisan vendor:publish --tag="concierge-migrations"
 php artisan migrate
 ```
+
+It runs from the package even when your app published Concierge's other migrations.
 
 The switch is read while the package provider registers, so it cannot be set at runtime.
 

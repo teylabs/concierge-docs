@@ -43,6 +43,18 @@ It never edits your models. If the user or workspace model is missing concierge'
 
 To keep concierge unregistered while the file exists, set `'setup' => false` in it.
 
+## Migrations
+
+Concierge runs its migrations from the package, so `php artisan migrate` is all your app needs. To change one, publish them before your first `migrate`:
+
+```bash
+php artisan vendor:publish --tag=concierge-migrations
+```
+
+Each published copy then runs in place of the package's. A migration added in a later release, or by turning on a feature, runs from the package. Publish again only before migrating it, never after: Laravel would treat the published copies as new migrations and run them again. If you did, delete the published copies.
+
+Concierge treats any file in `database/migrations` named `<timestamp>_<its migration name>.php`, such as `2026_01_01_000000_stamp_tenant_tables.php`, as its published copy, so don't give your own migrations those names.
+
 ## Choosing Features
 
 An app that only wants [local login](/features/local-login) turns membership off in `config/concierge.php`:

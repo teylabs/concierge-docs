@@ -23,7 +23,7 @@ Both describe your schema, so set them in `config/concierge.php`, never from the
 | `features.membership` | `bool` | `true` | Turns [membership](/features/membership) on. Only `false` turns it off. When off, Concierge registers no membership bindings, no `concierge.member` or `concierge.active` middleware alias and no `concierge:sync-roles` command, and does not run its migrations. |
 | `features.tenant_invitations` | `bool` | `false` | Turns [tenant invitations](/features/tenant-invitations) on. Only `true` turns it on, and only while membership is on. When off, there is no tenant invitations migration, rate limiter or Gate definition. Workspace mode only: with `'mode' => 'app'` it fails at boot. |
 
-Both switches are read while the package provider registers, so set them in `config/concierge.php`, not at runtime. Set `features.tenant_invitations` before publishing migrations.
+Both switches are read while the package provider registers, so set them in `config/concierge.php`, not at runtime. Set `features.tenant_invitations` before you migrate.
 
 ## Models
 
